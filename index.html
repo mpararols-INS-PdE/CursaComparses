@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ca">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#171c1c">
+    <meta name="description" content="La cursa de camells de les comparses: un cronòmetre de torns de paraula per a la reunió de festa major.">
+    <title>La cursa de les comparses</title>
+    <script>
+      try {
+        if (localStorage.getItem('cursa-comparses-theme') === 'light') {
+          document.documentElement.dataset.theme = 'light';
+          document.querySelector('meta[name="theme-color"]').content = '#f6f3ec';
+        }
+      } catch { /* Keep the default theme when storage is unavailable. */ }
+    </script>
+    <link rel="icon" href="./assets/camel.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="./styles.css">
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="La cursa de les comparses, inici"><span class="brand-icon">✳</span> FESTA MAJOR <span class="brand-separator">/</span> <span class="brand-subtitle">La reunió</span></a>
+      <div class="header-actions">
+        <button class="theme-toggle" id="theme" type="button" role="switch" aria-checked="false" aria-label="Tema clar" title="Activa el tema clar">
+          <svg class="theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg>
+          <svg class="theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 13.2A8.5 8.5 0 0 1 10.8 3.5a8.5 8.5 0 1 0 9.7 9.7Z"/></svg>
+        </button>
+        <button class="button subtle" id="fullscreen" type="button" aria-label="Alterna la pantalla completa"><span aria-hidden="true">⛶</span> <span>Pantalla completa</span></button>
+      </div>
+    </header>
+
+    <main>
+      <section class="intro" aria-labelledby="title">
+        <div><p class="eyebrow">LES COMPARSES TENEN LA PARAULA</p><h1 id="title">Parlem-ne. <span>Fem camí.</span></h1><p class="intro-copy">Una reunió, 17 comparses i una cursa de camells. Cada segon compta.</p></div>
+        <div class="session-total"><span class="label">TEMPS TOTAL DE PARAULA</span><strong id="total-time">00:00</strong><span class="saved-note" id="save-status">Desament automàtic en aquest dispositiu</span></div>
+      </section>
+
+      <div class="workspace">
+        <aside class="controls-panel" aria-labelledby="controls-title">
+          <div class="panel-heading"><div><span class="eyebrow">01 / ELS TORNS</span><h2 id="controls-title">Qui té la paraula?</h2></div><span class="count-badge">17</span></div>
+          <p class="panel-copy">Selecciona una comparsa per engegar el seu camell.</p>
+          <div class="selectors" id="selectors"></div>
+          <div class="control-actions"><button class="button pause-button" id="pause" type="button" disabled><span aria-hidden="true">Ⅱ</span> Pausa el torn</button><button class="reset-button" id="reset" type="button">Reinicia la cursa</button></div>
+          <p class="control-hint">Canviar de comparsa atura el torn anterior.<br>Tornar a prémer la comparsa activa el pausa.</p>
+        </aside>
+
+        <section class="race-panel" aria-labelledby="race-title">
+          <div class="race-heading"><div><span class="eyebrow">02 / LA CURSA</span><h2 id="race-title">A ritme de festa major</h2></div><span class="live-badge" id="live-badge"><span></span> EN PAUSA</span></div>
+          <div class="active-strip"><div class="active-mark" aria-hidden="true">↗</div><div><span class="label" id="active-label">TOT A PUNT</span><strong id="active-name">Qui trencarà el gel?</strong></div><strong class="active-timer" id="active-time">00:00</strong></div>
+          <div class="track-key"><span>MÉS TEMPS DE PARAULA, MÉS RECORREGUT</span><span id="scale-label">Escala · 3 min</span></div>
+          <div class="race-board" id="race-board"><div class="ruler"><span>SORTIDA</span><div id="ruler-marks"></div><span class="time-column-label">TEMPS</span></div><div id="lanes"></div></div>
+          <div class="race-footer"><span><span class="legend-dot"></span> El camell ressaltat té la paraula</span><span>L’escala s’adapta al temps de la reunió</span></div>
+        </section>
+      </div>
+      <footer class="page-footer"><span>Una mica de joc. Molta vida de poble.</span><span>FET PER COMPARTIR LA PARAULA <span aria-hidden="true">✳</span></span></footer>
+    </main>
+
+    <dialog id="reset-dialog" aria-labelledby="reset-title"><form method="dialog"><span class="eyebrow">COMENCEM DE NOU?</span><h2 id="reset-title">Reiniciar la cursa</h2><p>S’esborraran els temps de les 17 comparses. Aquesta acció no es pot desfer.</p><div class="dialog-actions"><button class="button subtle" value="cancel">Conserva els temps</button><button class="button confirm-reset" value="reset">Sí, reinicia</button></div></form></dialog>
+    <div class="sr-only" role="status" aria-live="polite" id="announcement"></div>
+  </body>
+</html>
