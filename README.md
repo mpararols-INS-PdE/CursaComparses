@@ -1,6 +1,6 @@
 # La cursa de les comparses
 
-Web estàtica en català per projectar durant la reunió de festa major. Els 17 camells avancen segons el temps de paraula acumulat de cada comparsa. Sense servidor d’aplicació, comptes ni dependències de JavaScript.
+Web estàtica en català per projectar durant la reunió de festa major. Les comparses que vénen a la reunió fan la volta a la plaça major segons el temps de paraula acumulat de cadascuna. Funciona sense internet i no té servidor d’aplicació, comptes ni dependències de JavaScript.
 
 ## Obrir en local
 
@@ -14,15 +14,51 @@ Obre http://localhost:5173. També pots executar directament `python3 -m http.se
 
 ## Fer servir la cursa
 
-- Prem una de les 17 comparses per activar el cronòmetre. El seu selector i el seu carril queden ressaltats i el camell es mou.
-- Prem una altra comparsa per canviar de torn. Es conserva tot el temps anterior.
-- Torna a prémer la comparsa activa, prem **Pausa el torn** o prem la barra d’espai fora dels botons per pausar.
-- **Pantalla completa** amaga la interfície del navegador quan és compatible. `Esc` permet sortir-ne.
-- L’interruptor amb icones de **sol i lluna** a la capçalera permet alternar entre tema clar i fosc. També funciona amb el teclat. La preferència es desa al navegador i es recupera en tornar a obrir la web.
-- **Reinicia la cursa** demana confirmació abans d’esborrar els temps.
-- L’escala temporal comença en 3 minuts i s’amplia automàticament. No hi ha una meta ni un límit de temps.
+Cada fila de la llista és alhora el botó de la seva comparsa. Es pot fer tot amb el ratolí, però durant la reunió és més còmode el teclat:
 
-Els temps s’acumulen encara que la pestanya estigui en segon pla. Es desen localment cada segon i en sortir de la pàgina. En tornar a obrir o recarregar la web, la cursa es recupera **en pausa** amb els últims temps desats. El període amb la pàgina tancada no s’afegeix. El desament depèn del navegador i no sincronitza dispositius o pestanyes: fes servir una sola pestanya per controlar la reunió. La web mostra un avís si el navegador no permet desar.
+| Tecla | Què fa |
+| --- | --- |
+| `1` … `9`, `0` | Dona la paraula a les deu primeres comparses presents |
+| `Q` … `P`, `A` … `L`, `Z` … `M` | Dona la paraula a les següents, fila per fila (sense la `F`) |
+| `Espai` | Pausa el torn i, si ja està en pausa, el reprèn |
+| `Retrocés` o `Cmd/Ctrl + Z` | Desfà l’últim canvi |
+| `F` | Pantalla completa |
+
+- La tecla de cada comparsa surt al costat del seu nom, a la llista. Prémer la comparsa que ja té la paraula també la posa en pausa.
+- Les dreceres funcionen sempre, encara que s’hagi clicat abans un altre botó.
+- **Desfés** serveix per corregir una comparsa premuda per error: el temps que hagi passat torna a qui parlava abans. També desfà un reinici, mentre no es tanqui la pàgina.
+- Les comparses fan el ball de passada: una volta a la plaça major. Cada volta val 2 minuts de paraula, o els que es triïn a la configuració. Quan una comparsa en completa una, en comença una altra i la llista mostra quantes en porta. Les que encara no han parlat esperen en fila abans de la sortida.
+- **El tema que es tracta**: clica el text del mig de la plaça, escriu-lo i prem Retorn (Esc per deixar-ho com estava). A sota surt el temps de paraula d’aquest tema, que torna a zero quan el tema canvia.
+- Mentre la pàgina és visible, la pantalla no s’apaga (Wake Lock). La barra inferior indica si el navegador ho permet.
+
+Els temps es desen al navegador cada segon. En tornar a obrir la pàgina, la cursa es recupera **en pausa**: el temps amb la pàgina tancada no compta. Fes servir una sola pestanya per controlar la reunió.
+
+Si cal connectar un comandament o una botonera USB, n’hi ha prou que enviï aquestes mateixes tecles.
+
+## Configurar la reunió
+
+L’engranatge de la capçalera obre la pàgina de configuració. Els canvis s’apliquen a l’instant i es desen sols en aquest navegador; la cursa no s’atura mentre s’hi treballa.
+
+- **Assisteix**: desmarca les comparses que no vénen. No surten ni a la plaça ni a la llista, i les tecles es tornen a repartir per ordre entre les que hi són.
+- **Figura**: clica-la per pujar-ne una de nova (millor un PNG retallat, amb el fons transparent). Es guarda al navegador, a IndexedDB.
+- **Nom, color, mida** i si a la foto la figura **mira a l’esquerra**. La mida és relativa: 100 % és la normal.
+- **Ordre**: amb les fletxes. És l’ordre de la llista i de les tecles.
+- **Afegeix una comparsa o entitat** i **Esborra**: qualsevol comparsa es pot esborrar. Si només no ve a una reunió, n’hi ha prou de desmarcar-la.
+- **Minuts per volta** i **avís de torn llarg**: si algú parla seguit més minuts dels indicats, la capçalera es posa en vermell. Amb 0 no avisa.
+- **Exporta / Importa**: un fitxer JSON amb la configuració i les figures pujades, per passar-la a un altre ordinador o guardar-la per a l’any vinent.
+- **Restaura els valors inicials**: torna a les 17 comparses inicials. Els temps de la reunió es conserven sempre.
+
+Els valors inicials són a `config.js`.
+
+## Fer-la servir sense internet
+
+La primera vegada que s’obre la web amb connexió, el navegador en guarda una còpia completa (fitxer `sw.js`). A partir d’aquí, la pàgina carrega igual encara que no hi hagi wifi a la sala. Recomanació per al dia de la reunió:
+
+1. Obre la web amb connexió uns minuts abans, o el dia anterior, amb el mateix ordinador i navegador.
+2. Si vols, instal·la-la com a aplicació: a Chrome o Edge, icona d’instal·lar de la barra d’adreces; a Safari, **Fitxer → Afegeix al Dock**.
+3. Durant la reunió ja no cal connexió.
+
+Quan es publica una versió nova, el navegador la descarrega en segon pla i la fa servir la vegada següent que s’obre la pàgina.
 
 ## Publicar a GitHub Pages
 
@@ -33,11 +69,15 @@ Els temps s’acumulen encara que la pestanya estigui en segon pla. Es desen loc
 
 Tots els camins d’assets són relatius, de manera que funcionen també sota `https://usuari.github.io/nom-del-repositori/`. També pots publicar directament des de la branca `main`, carpeta `/ (root)`, perquè no cal compilació.
 
-Les fonts de Google són opcionals: si no hi ha connexió es fan servir les fonts del sistema. La resta de recursos són locals. No hi ha analítica ni enviament de dades.
+Tots els recursos, fonts incloses, són dins del projecte. No hi ha analítica ni enviament de dades.
 
-## Afegir les imatges de les comparses
+## Afegir les figures de les comparses
 
-Desa les imatges a `assets/` i edita `COMPARSES` a `race.js`. Cada comparsa té un camp `image`, inicialment `null`: substitueix-lo per un camí relatiu, com ara `./assets/tabaleres.png`. La imatge apareixerà tant al selector com a la pista. És preferible PNG o WebP amb fons transparent i mida quadrada. Els noms, les inicials i els colors també es defineixen al mateix fitxer.
+Cada comparsa es passeja per la plaça amb la seva figura. Les figures són a `assets/comparses/` i es diuen igual que l’identificador de la comparsa a `config.js`, per exemple `drac.png` o `cairuts-i-rodons.png`. Si una comparsa encara no té figura, surt un camell del seu color. Per afegir-ne una no cal tocar codi: només cal deixar el fitxer amb el nom correcte.
+
+Han de ser **PNG retallats, amb el fons transparent**, d’uns 360 píxels pel costat llarg. Els originals grans es poden guardar a `docs/Fotos/`, que no es publica.
+
+Els valors inicials de les comparses (nom, color, mida i cap on mira la foto) són a `config.js`. Una figura pujada des de la configuració té prioritat sobre la de la carpeta.
 
 ## Comprovacions
 
@@ -48,4 +88,4 @@ npm test
 npm run check
 ```
 
-Les proves cobreixen el canvi de torn, l’acumulació, la pausa, la restauració, el reinici i l’escala automàtica.
+Les proves cobreixen el canvi de torn, l’acumulació, la pausa i la represa, el desfer, la restauració, el reinici, el càlcul de voltes, la geometria del recorregut i la lectura i correcció de la configuració.

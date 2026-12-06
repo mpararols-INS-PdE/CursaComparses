@@ -3,60 +3,244 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#171c1c">
+    <meta name="theme-color" content="#73aeab">
     <meta name="description" content="La cursa de camells de les comparses: un cronòmetre de torns de paraula per a la reunió de festa major.">
     <title>La cursa de les comparses</title>
     <script>
+      // Aplica el tema desat abans de pintar res, perquè no hi hagi un parpelleig
+      // del tema clar quan l'usuari havia triat el fosc.
       try {
-        if (localStorage.getItem('cursa-comparses-theme') === 'light') {
-          document.documentElement.dataset.theme = 'light';
-          document.querySelector('meta[name="theme-color"]').content = '#f6f3ec';
+        if (localStorage.getItem('cursa-comparses-theme') === 'dark') {
+          document.documentElement.dataset.theme = 'dark';
+          document.querySelector('meta[name="theme-color"]').content = '#12302d';
         }
-      } catch { /* Keep the default theme when storage is unavailable. */ }
+      } catch { /* Sense accés a l'emmagatzematge, es queda el tema clar. */ }
     </script>
     <link rel="icon" href="./assets/camel.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="./assets/icons/icon-192.png">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="preload" href="./assets/fonts/barlow-500.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="./assets/fonts/barlow-condensed-700.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="./styles.css">
     <script type="module" src="./app.js"></script>
   </head>
   <body>
-    <header class="topbar">
-      <a class="brand" href="./" aria-label="La cursa de les comparses, inici"><span class="brand-icon">✳</span> FESTA MAJOR <span class="brand-separator">/</span> <span class="brand-subtitle">La reunió</span></a>
-      <div class="header-actions">
-        <button class="theme-toggle" id="theme" type="button" role="switch" aria-checked="false" aria-label="Tema clar" title="Activa el tema clar">
-          <svg class="theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg>
-          <svg class="theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 13.2A8.5 8.5 0 0 1 10.8 3.5a8.5 8.5 0 1 0 9.7 9.7Z"/></svg>
+    <!-- Silueta del camell, per a les comparses que encara no tenen figura.
+         Es defineix un sol cop i agafa el color de cada comparsa amb `currentColor`. -->
+    <svg width="0" height="0" class="sr-only" aria-hidden="true">
+      <symbol id="camel" viewBox="0 0 100 72">
+        <g fill="currentColor">
+          <path d="M18 39c-8-2-10-9-7-14 0 7 5 8 10 7l8-12c4-6 10-5 15 3 5-10 13-10 18-1l6 12 5-2 3-20 4-8 7 1 3 6 8 3-1 7-10 1-3 24-10 7H32L18 45Z"/>
+          <path d="m25 46 10 1-9 22h-7zm17 0 8 1-1 22h-7zm20 0 8 1 9 22h-7zm11-3 7-1 10 24-6 3Z"/>
+        </g>
+        <path d="M32 34h29v12H32z" fill="#fff" opacity=".3"/>
+        <circle cx="86" cy="11" r="1.5" fill="#171c1c"/>
+      </symbol>
+    </svg>
+
+    <div class="app">
+      <header class="topbar">
+        <div class="brand">
+          <img class="brand-logo" src="./assets/marca/fmb-logo.svg" alt="Festa Major de Banyoles">
+        </div>
+
+        <!-- Qui té la paraula ara mateix. És el que més s'ha de veure des del fons de la sala. -->
+        <section class="now" id="now" aria-label="Torn actual">
+          <span class="now-figure" id="now-avatar" aria-hidden="true"></span>
+          <span class="now-text">
+            <span class="eyebrow" id="now-label">TOT A PUNT</span>
+            <strong class="now-name" id="now-name">Qui trencarà el gel?</strong>
+          </span>
+          <strong class="now-time" id="now-time">00:00</strong>
+        </section>
+
+        <div class="total">
+          <span class="eyebrow">TEMPS TOTAL</span>
+          <strong id="total-time">00:00</strong>
+        </div>
+
+        <div class="topbar-actions">
+          <button class="button icon-button" id="open-settings" type="button" aria-label="Configuració" title="Configuració: qui ve, figures, temps">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>
+          </button>
+          <button class="theme-toggle" id="theme" type="button" role="switch" aria-checked="false" aria-label="Tema clar" title="Activa el tema clar">
+            <svg class="theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg>
+            <svg class="theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 13.2A8.5 8.5 0 0 1 10.8 3.5a8.5 8.5 0 1 0 9.7 9.7Z"/></svg>
+          </button>
+          <button class="button icon-button" id="fullscreen" type="button" aria-label="Pantalla completa" title="Pantalla completa (F)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="stage">
+        <h1 class="sr-only">La cursa de les comparses</h1>
+
+        <!-- La plaça. El carrer el dibuixa app.js a la mida real de la pantalla
+             i les figures s'hi col·loquen a sobre. El plànol i les figures són
+             decoratius: la informació llegible és a la llista del costat. -->
+        <section class="plaza" id="plaza" aria-label="Plaça">
+          <svg class="plaza-map" id="plaza-map" aria-hidden="true"></svg>
+          <div class="figures" id="figures" aria-hidden="true"></div>
+
+          <!-- El tema que es tracta ara. Es clica per escriure'l i, quan
+               canvia, el seu comptador torna a començar. -->
+          <div class="topic" id="topic">
+            <button class="topic-title" id="topic-title" type="button" title="Clica per canviar el tema"></button>
+            <input class="topic-input" id="topic-input" type="text" maxlength="80" aria-label="Tema que es tracta ara" placeholder="Escriu el tema i prem Retorn" hidden>
+            <span class="topic-time" id="topic-time"></span>
+          </div>
+        </section>
+
+        <!-- La llista de comparses. Cada fila és el botó per donar-li la paraula. -->
+        <ol class="board" id="board" aria-label="Comparses"></ol>
+      </main>
+
+      <footer class="controls">
+        <button class="button primary" id="pause" type="button" disabled>
+          <span id="pause-label">Pausa</span> <kbd>Espai</kbd>
         </button>
-        <button class="button subtle" id="fullscreen" type="button" aria-label="Alterna la pantalla completa"><span aria-hidden="true">⛶</span> <span>Pantalla completa</span></button>
+        <button class="button" id="undo" type="button" disabled>
+          Desfés <kbd>⌫</kbd>
+        </button>
+        <button class="button quiet" id="reset" type="button">Reinicia</button>
+        <p class="hint">Prem la tecla de cada comparsa, o clica-la a la llista, per donar-li la paraula.</p>
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+      </footer>
+    </div>
+
+    <template id="row-template">
+      <li class="row">
+        <button class="row-button" type="button" aria-pressed="false">
+          <kbd class="row-key"></kbd>
+          <span class="thumb" aria-hidden="true"></span>
+          <span class="row-name"></span>
+          <span class="row-laps"></span>
+          <span class="row-time">00:00</span>
+          <span class="row-progress" aria-hidden="true"></span>
+        </button>
+      </li>
+    </template>
+
+    <template id="figure-template">
+      <div class="figure">
+        <span class="figure-glow"></span>
+        <span class="figure-body"></span>
       </div>
-    </header>
+    </template>
 
-    <main>
-      <section class="intro" aria-labelledby="title">
-        <div><p class="eyebrow">LES COMPARSES TENEN LA PARAULA</p><h1 id="title">Parlem-ne. <span>Fem camí.</span></h1><p class="intro-copy">Una reunió, 17 comparses i una cursa de camells. Cada segon compta.</p></div>
-        <div class="session-total"><span class="label">TEMPS TOTAL DE PARAULA</span><strong id="total-time">00:00</strong><span class="saved-note" id="save-status">Desament automàtic en aquest dispositiu</span></div>
-      </section>
+    <dialog id="reset-dialog" aria-labelledby="reset-title">
+      <form method="dialog">
+        <span class="eyebrow">COMENCEM DE NOU?</span>
+        <h2 id="reset-title">Reiniciar la cursa</h2>
+        <p>Es posaran a zero els temps de totes les comparses. Si t'equivoques, ho pots recuperar amb <strong>Desfés</strong> mentre no tanquis la pàgina.</p>
+        <div class="dialog-actions">
+          <button class="button" value="cancel" autofocus>Conserva els temps</button>
+          <button class="button danger" value="reset">Sí, reinicia</button>
+        </div>
+      </form>
+    </dialog>
 
-      <div class="workspace">
-        <aside class="controls-panel" aria-labelledby="controls-title">
-          <div class="panel-heading"><div><span class="eyebrow">01 / ELS TORNS</span><h2 id="controls-title">Qui té la paraula?</h2></div><span class="count-badge">17</span></div>
-          <p class="panel-copy">Selecciona una comparsa per engegar el seu camell.</p>
-          <div class="selectors" id="selectors"></div>
-          <div class="control-actions"><button class="button pause-button" id="pause" type="button" disabled><span aria-hidden="true">Ⅱ</span> Pausa el torn</button><button class="reset-button" id="reset" type="button">Reinicia la cursa</button></div>
-          <p class="control-hint">Canviar de comparsa atura el torn anterior.<br>Tornar a prémer la comparsa activa el pausa.</p>
-        </aside>
+    <!-- Pàgina de configuració. És un diàleg a pantalla completa: mentre és
+         obert, les tecles de la cursa no fan res i la cursa continua darrere.
+         Els canvis s'apliquen i es desen a l'instant; no hi ha botó de desar. -->
+    <dialog class="settings" id="settings" aria-labelledby="settings-title">
+      <header class="settings-head">
+        <div>
+          <span class="eyebrow">CONFIGURACIÓ</span>
+          <h2 id="settings-title">Preparar la reunió</h2>
+        </div>
+        <p class="settings-saved">Els canvis es desen sols en aquest navegador.</p>
+        <button class="button primary" id="settings-close" type="button">Torna a la cursa <kbd>Esc</kbd></button>
+      </header>
 
-        <section class="race-panel" aria-labelledby="race-title">
-          <div class="race-heading"><div><span class="eyebrow">02 / LA CURSA</span><h2 id="race-title">A ritme de festa major</h2></div><span class="live-badge" id="live-badge"><span></span> EN PAUSA</span></div>
-          <div class="active-strip"><div class="active-mark" aria-hidden="true">↗</div><div><span class="label" id="active-label">TOT A PUNT</span><strong id="active-name">Qui trencarà el gel?</strong></div><strong class="active-timer" id="active-time">00:00</strong></div>
-          <div class="track-key"><span>MÉS TEMPS DE PARAULA, MÉS RECORREGUT</span><span id="scale-label">Escala · 3 min</span></div>
-          <div class="race-board" id="race-board"><div class="ruler"><span>SORTIDA</span><div id="ruler-marks"></div><span class="time-column-label">TEMPS</span></div><div id="lanes"></div></div>
-          <div class="race-footer"><span><span class="legend-dot"></span> El camell ressaltat té la paraula</span><span>L’escala s’adapta al temps de la reunió</span></div>
+      <div class="settings-body">
+        <section class="settings-section" aria-labelledby="time-title">
+          <h3 id="time-title">Temps</h3>
+          <div class="settings-fields">
+            <label class="field">
+              <span class="field-label">Minuts per volta</span>
+              <input class="field-input" id="lap-minutes" type="number" inputmode="numeric" required>
+              <small>Temps de paraula que val una volta sencera a la plaça.</small>
+            </label>
+            <label class="field">
+              <span class="field-label">Avís de torn llarg (minuts)</span>
+              <input class="field-input" id="turn-minutes" type="number" inputmode="numeric" required>
+              <small>Quan algú parla seguit més d'aquest temps, la capçalera es posa en vermell. Amb 0 no avisa.</small>
+            </label>
+          </div>
+        </section>
+
+        <section class="settings-section" aria-labelledby="groups-title">
+          <div class="settings-section-head">
+            <h3 id="groups-title">Comparses i entitats</h3>
+            <span class="settings-count" id="present-count"></span>
+          </div>
+          <p class="settings-help">Desmarca les que no vénen a la reunió. Les tecles s'assignen per ordre només a les que hi són. Clica la figura per posar-ne una de nova (millor un PNG retallat, amb el fons transparent).</p>
+          <ol class="settings-list" id="settings-list"></ol>
+          <button class="button" id="add-comparsa" type="button">+ Afegeix una comparsa o entitat</button>
+        </section>
+
+        <section class="settings-section" aria-labelledby="backup-title">
+          <h3 id="backup-title">Còpia de la configuració</h3>
+          <p class="settings-help">Per passar la configuració a un altre ordinador, o guardar-la per a l'any que ve. El fitxer inclou les figures pujades.</p>
+          <div class="settings-actions">
+            <button class="button" id="export-config" type="button">Exporta a un fitxer</button>
+            <button class="button" id="import-config" type="button">Importa d'un fitxer</button>
+            <button class="button quiet" id="restore-config" type="button">Restaura els valors inicials</button>
+          </div>
         </section>
       </div>
-      <footer class="page-footer"><span>Una mica de joc. Molta vida de poble.</span><span>FET PER COMPARTIR LA PARAULA <span aria-hidden="true">✳</span></span></footer>
-    </main>
 
-    <dialog id="reset-dialog" aria-labelledby="reset-title"><form method="dialog"><span class="eyebrow">COMENCEM DE NOU?</span><h2 id="reset-title">Reiniciar la cursa</h2><p>S’esborraran els temps de les 17 comparses. Aquesta acció no es pot desfer.</p><div class="dialog-actions"><button class="button subtle" value="cancel">Conserva els temps</button><button class="button confirm-reset" value="reset">Sí, reinicia</button></div></form></dialog>
+      <input class="sr-only" id="figure-file" type="file" accept="image/png,image/webp,image/jpeg" tabindex="-1" aria-hidden="true">
+      <input class="sr-only" id="import-file" type="file" accept="application/json,.json" tabindex="-1" aria-hidden="true">
+    </dialog>
+
+    <template id="setting-template">
+      <li class="setting">
+        <label class="switch" title="Assisteix a la reunió">
+          <input class="setting-present" type="checkbox">
+          <span class="sr-only">Assisteix</span>
+        </label>
+        <kbd class="setting-key"></kbd>
+        <button class="setting-figure" type="button" title="Canvia la figura">
+          <span class="setting-figure-body"></span>
+        </button>
+        <div class="setting-main">
+          <input class="setting-name" type="text" maxlength="40" aria-label="Nom" spellcheck="false">
+          <div class="setting-options">
+            <label class="setting-option">Color <input class="setting-color" type="color"></label>
+            <label class="setting-option">Mida <input class="setting-size" type="range"> <output class="setting-size-value"></output></label>
+            <label class="setting-option"><input class="setting-left" type="checkbox"> A la foto mira a l'esquerra</label>
+          </div>
+        </div>
+        <div class="setting-actions">
+          <button class="button icon-button setting-up" type="button" aria-label="Puja" title="Puja">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>
+          </button>
+          <button class="button icon-button setting-down" type="button" aria-label="Baixa" title="Baixa">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <button class="button quiet setting-remove-image" type="button">Treu la figura</button>
+          <button class="button quiet setting-delete" type="button">Esborra</button>
+        </div>
+      </li>
+    </template>
+
+    <!-- Confirmació per a les accions que no es poden desfer. Els textos els
+         posa app.js segons el cas. -->
+    <dialog id="confirm-dialog" aria-labelledby="confirm-title">
+      <form method="dialog">
+        <span class="eyebrow">ATENCIÓ</span>
+        <h2 id="confirm-title"></h2>
+        <p id="confirm-text"></p>
+        <div class="dialog-actions">
+          <button class="button" value="cancel" autofocus>Cancel·la</button>
+          <button class="button danger" id="confirm-ok" value="ok"></button>
+        </div>
+      </form>
+    </dialog>
+
     <div class="sr-only" role="status" aria-live="polite" id="announcement"></div>
   </body>
 </html>
