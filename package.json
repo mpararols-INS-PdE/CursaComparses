@@ -7,6 +7,6 @@
   "scripts": {
     "dev": "python3 -m http.server 5173 --bind 127.0.0.1",
     "test": "node --test race.test.js",
-    "check": "node --check app.js && node --check race.js"
+    "check": "node --check app.js && node --check race.js && node --check config.js && node --check images.js && node --check plaza.js && node --check wake-lock.js && node --check sw.js"
   }
 }

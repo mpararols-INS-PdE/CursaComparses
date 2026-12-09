@@ -31,7 +31,7 @@ jobs:
       - name: Prepara els fitxers estàtics
         run: |
           mkdir -p _site/assets
-          cp index.html styles.css app.js race.js _site/
+          cp index.html styles.css app.js race.js config.js images.js plaza.js wake-lock.js sw.js manifest.webmanifest _site/
           cp -R assets/. _site/assets/
           touch _site/.nojekyll
       - uses: actions/upload-pages-artifact@v3

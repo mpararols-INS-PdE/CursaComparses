@@ -1,0 +1,16 @@
+{
+  "name": "La cursa de les comparses",
+  "short_name": "Cursa",
+  "description": "Cronòmetre de torns de paraula per a la reunió de festa major.",
+  "lang": "ca",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#73aeab",
+  "theme_color": "#73aeab",
+  "icons": [
+    { "src": "./assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "./assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" },
+    { "src": "./assets/camel.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
