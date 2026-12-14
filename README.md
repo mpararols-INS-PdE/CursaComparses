@@ -2,7 +2,29 @@
 
 Web estàtica en català per projectar durant la reunió de festa major. Les comparses que vénen a la reunió fan la volta a la plaça major segons el temps de paraula acumulat de cadascuna. Funciona sense internet i no té servidor d’aplicació, comptes ni dependències de JavaScript.
 
-## Obrir en local
+## Fer-la servir en qualsevol ordinador, sense instal·lar res
+
+Hi ha tres maneres, de la més còmoda a la més tècnica:
+
+1. **La web publicada**: https://mpararols-ins-pde.github.io/CursaComparses/. Funciona a qualsevol navegador modern i, si s’obre un cop amb connexió, també sense internet (vegeu més avall).
+2. **Un sol fitxer HTML**: https://mpararols-ins-pde.github.io/CursaComparses/cursa-comparses.html. Desa’l a l’ordinador (clic dret → *Desa la pàgina com a…*, o `Ctrl/Cmd + S`, format *només HTML*), copia’l en un llapis USB si cal, i obre’l amb doble clic. Porta a dins el codi, els estils, les fonts, el logo i les figures, així que no necessita servidor, Python ni connexió. Va bé a Windows, Mac i Linux, amb Chrome, Edge, Firefox o Safari.
+3. **Des del codi**, amb el servidor local de Python (secció següent). Només cal per treballar en el projecte.
+
+Els temps i la configuració es desen al navegador, separats per a cada manera d’obrir-la: el que es fa a la web publicada no surt al fitxer HTML i al revés. Per passar la configuració d’una a l’altra, fes servir **Exporta / Importa**.
+
+Amb el fitxer HTML, el service worker no s’activa (no cal, perquè ja ho porta tot a dins) i, en alguns navegadors, sobretot Safari, les figures pujades des de la configuració poden no quedar desades en tancar. Les del projecte hi són sempre.
+
+### Generar el fitxer HTML
+
+El workflow de GitHub Pages el genera sol a cada publicació. Per fer-lo a mà, amb Node.js 22 o posterior:
+
+```sh
+npm run un-sol-fitxer
+```
+
+Queda a `_site/cursa-comparses.html`. L’script és a `tools/un-sol-fitxer.mjs`: ajunta els mòduls en un únic script i incrusta els estils, les fonts i les imatges. No cal tocar-lo per afegir figures: agafa totes les de `assets/comparses/`.
+
+## Obrir en local per desenvolupar
 
 Cal Python 3 per al servidor local:
 
