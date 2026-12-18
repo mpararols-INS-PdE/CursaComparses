@@ -95,7 +95,7 @@ Tots els recursos, fonts incloses, són dins del projecte. No hi ha analítica n
 
 ## Afegir les figures de les comparses
 
-Cada comparsa es passeja per la plaça amb la seva figura. Les figures són a `assets/comparses/` i es diuen igual que l’identificador de la comparsa a `config.js`, per exemple `drac.png` o `cairuts-i-rodons.png`. Si una comparsa encara no té figura, surt un camell del seu color. Per afegir-ne una no cal tocar codi: només cal deixar el fitxer amb el nom correcte.
+Cada comparsa es passeja per la plaça amb la seva figura. Les figures són a `assets/comparses/` i es diuen igual que l’identificador de la comparsa a `config.js`, per exemple `drac.png` o `cairuts-i-rodons.png`. Si una comparsa encara no té figura, surt una carpa de l’Estany pintada del seu color. La carpa és a `assets/carpa/`: `carpa.png` és la foto amb les escates en grisos i `carpa-color.png`, la màscara de la part que es pinta. Per afegir-ne una no cal tocar codi: només cal deixar el fitxer amb el nom correcte.
 
 Han de ser **PNG retallats, amb el fons transparent**, d’uns 360 píxels pel costat llarg. Els originals grans es poden guardar a `docs/Fotos/`, que no es publica.
 
