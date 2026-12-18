@@ -884,10 +884,22 @@ ui.addComparsa.addEventListener('click', () => {
   const group = newComparsa(config);
   config.comparses.push(group);
   commitConfig({ structure: true });
-  const name = ui.settingsList.lastElementChild.querySelector('.setting-name');
-  name.scrollIntoView({ block: 'center', behavior: 'smooth' });
-  name.focus();
+  const row = ui.settingsList.lastElementChild;
+  const name = row.querySelector('.setting-name');
+  // Només ha de fer scroll el contingut de la configuració, no tot el diàleg:
+  // Safari, amb scrollIntoView() o focus(), també movia el diàleg i la
+  // capçalera amb el botó «Torna a la cursa» quedava fora de la pantalla.
+  const body = ui.settings.querySelector('.settings-body');
+  const offset = row.getBoundingClientRect().top - body.getBoundingClientRect().top;
+  body.scrollTo({ top: body.scrollTop + offset - body.clientHeight / 2, behavior: 'smooth' });
+  name.focus({ preventScroll: true });
   name.select();
+});
+
+// Per si de cas: el diàleg de configuració no ha de fer mai scroll (ho fa el
+// seu contingut). Si algun navegador el mou, el tornem a dalt.
+ui.settings.addEventListener('scroll', () => {
+  if (ui.settings.scrollTop !== 0) ui.settings.scrollTop = 0;
 });
 
 async function deleteComparsa(group) {

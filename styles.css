@@ -558,7 +558,11 @@ dialog.settings {
   height: calc(100dvh - 32px);
   max-height: none;
   padding: 0;
+  /* `clip` i no només `hidden`: amb `hidden` el navegador encara pot fer
+     scroll del diàleg per codi (en posar el focus en un camp) i la capçalera
+     desapareix. */
   overflow: hidden;
+  overflow: clip;
   background: var(--surface-strong);
 }
 /* Només quan és obert: si no, el diàleg ha de quedar amagat. */
