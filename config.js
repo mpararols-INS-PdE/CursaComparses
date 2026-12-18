@@ -50,7 +50,6 @@ const DEFAULT_COMPARSES = [
   ['esbart', 'Esbart', '#d09d87'],
   ['sardanistes', 'Sardanistes', '#9babd5'],
   ['colla-bastonera-pal-trucs', 'Colla Bastonera Pal-Trucs', '#a6bd80'],
-  ['cavallets', 'Cavallets', '#d9a38f'],
 ].map(([id, name, color, size = 1, facing = 'dreta']) => ({
   id,
   name,

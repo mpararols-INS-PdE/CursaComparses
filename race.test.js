@@ -13,9 +13,9 @@ const COMPARSES = defaultConfig().comparses;
 const IDS = COMPARSES.map(group => group.id);
 const LAP_MS = 5 * 60 * 1000;
 
-test('hi ha 17 comparses inicials amb identificadors únics', () => {
-  assert.equal(COMPARSES.length, 17);
-  assert.equal(new Set(IDS).size, 17);
+test('hi ha 16 comparses inicials amb identificadors únics', () => {
+  assert.equal(COMPARSES.length, 16);
+  assert.equal(new Set(IDS).size, 16);
   assert.ok(!IDS.includes('castellers'), 'Castellers va com a Esperxats de l’Estany');
 });
 
@@ -237,7 +237,7 @@ test('la configuració inicial té totes les comparses presents, 2 minuts per vo
   const config = defaultConfig();
   assert.equal(config.lapMinutes, 2);
   assert.equal(config.turnMinutes, 1);
-  assert.equal(presentComparses(config).length, 17);
+  assert.equal(presentComparses(config).length, 16);
   assert.ok(config.comparses.every(group => group.present && group.size > 0));
   assert.equal(config.comparses.find(group => group.id === 'gegants').size, 1.35);
   assert.equal(config.comparses.find(group => group.id === 'dragonets').facesLeft, true);
