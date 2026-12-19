@@ -135,7 +135,7 @@ function setCustomFigure(id, blob) {
 
 // Carrega de la base de dades del navegador les figures pujades. Si alguna ja
 // no hi és (per exemple, si s'han esborrat les dades del lloc), la comparsa
-// torna a fer servir la figura del projecte o el camell.
+// torna a fer servir la figura del projecte o la carpa.
 async function loadCustomFigures() {
   for (const group of config.comparses) {
     if (!group.customImage) continue;
@@ -160,7 +160,7 @@ function figureSource(group) {
 const loadedSources = new Map();
 
 // Posa dins d'un element la figura de la comparsa. Mentre la imatge carrega,
-// i si no existeix, hi ha el camell pintat amb el color de la comparsa.
+// i si no existeix, hi ha una carpa de l'Estany pintada del color de la comparsa.
 function fillFigure(element, group) {
   element.style.setProperty('--group-color', group.color);
   const src = figureSource(group);
@@ -171,7 +171,7 @@ function fillFigure(element, group) {
     element.replaceChildren(figureImage(src));
     return;
   }
-  element.replaceChildren(camel());
+  element.replaceChildren(carp());
   if (loadedSources.get(src) === false) return;
 
   const img = figureImage(src);
@@ -191,14 +191,12 @@ function figureImage(src) {
   return img;
 }
 
-function camel() {
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('viewBox', '0 0 100 72');
-  svg.classList.add('camel');
-  const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
-  use.setAttribute('href', '#camel');
-  svg.append(use);
-  return svg;
+// La figura per defecte: una carpa de l'Estany. La foto i el color de la
+// comparsa els posen els estils (.carpa).
+function carp() {
+  const element = document.createElement('span');
+  element.className = 'carpa';
+  return element;
 }
 
 // Cada comparsa que assisteix té una fila a la llista i una figura a la plaça.
@@ -886,10 +884,22 @@ ui.addComparsa.addEventListener('click', () => {
   const group = newComparsa(config);
   config.comparses.push(group);
   commitConfig({ structure: true });
-  const name = ui.settingsList.lastElementChild.querySelector('.setting-name');
-  name.scrollIntoView({ block: 'center', behavior: 'smooth' });
-  name.focus();
+  const row = ui.settingsList.lastElementChild;
+  const name = row.querySelector('.setting-name');
+  // Només ha de fer scroll el contingut de la configuració, no tot el diàleg:
+  // Safari, amb scrollIntoView() o focus(), també movia el diàleg i la
+  // capçalera amb el botó «Torna a la cursa» quedava fora de la pantalla.
+  const body = ui.settings.querySelector('.settings-body');
+  const offset = row.getBoundingClientRect().top - body.getBoundingClientRect().top;
+  body.scrollTo({ top: body.scrollTop + offset - body.clientHeight / 2, behavior: 'smooth' });
+  name.focus({ preventScroll: true });
   name.select();
+});
+
+// Per si de cas: el diàleg de configuració no ha de fer mai scroll (ho fa el
+// seu contingut). Si algun navegador el mou, el tornem a dalt.
+ui.settings.addEventListener('scroll', () => {
+  if (ui.settings.scrollTop !== 0) ui.settings.scrollTop = 0;
 });
 
 async function deleteComparsa(group) {
@@ -1093,7 +1103,7 @@ if ('serviceWorker' in navigator) {
   }).catch(() => { /* Sense service worker, l'aplicació funciona igual amb connexió. */ });
 }
 
-// Abans de pintar res, esperem les figures pujades, perquè no surti el camell
+// Abans de pintar res, esperem les figures pujades, perquè no surti la carpa
 // un moment. Si la base de dades triga massa, comencem igualment.
 await Promise.race([loadCustomFigures(), new Promise(resolve => setTimeout(resolve, 1500))]);
 syncRaceWithConfig();

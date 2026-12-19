@@ -12,7 +12,7 @@
 // Quan es canviï la llista de fitxers, cal pujar el número de CACHE_NAME
 // perquè els navegadors descartin la còpia antiga.
 
-const CACHE_NAME = 'cursa-comparses-v8';
+const CACHE_NAME = 'cursa-comparses-v9';
 
 const APP_FILES = [
   './',
@@ -26,6 +26,8 @@ const APP_FILES = [
   './wake-lock.js',
   './manifest.webmanifest',
   './assets/camel.svg',
+  './assets/carpa/carpa.png',
+  './assets/carpa/carpa-color.png',
   './assets/marca/fmb-logo.svg',
   './assets/fonts/barlow-400.woff2',
   './assets/fonts/barlow-500.woff2',
